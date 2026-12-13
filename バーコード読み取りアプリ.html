@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="x-dns-prefetch-control" content="off">
+<meta name="viewport" content="width=device-width">
+<title>バーコード読み取りアプリ</title>
+<style>
+body{max-width:46rem;margin:2rem auto;padding:0 1rem;font:16px/1.6 system-ui,sans-serif;color:#1f1e1d;background:#fff;overflow-wrap:break-word}
+p,h1,h2,h3,h4,h5,h6,li,td,th,figcaption{unicode-bidi:plaintext}
+h1,h2,h3,h4,h5,h6{line-height:1.3}
+img{max-width:100%;height:auto}
+.crop{display:inline-block;position:relative;overflow:hidden;max-width:100%}
+.crop img{position:absolute;max-width:none}
+figure{margin:1.5rem 0}
+figcaption{color:#5e5d59;font-size:.875rem}
+[data-align=center]{display:block;margin-inline:auto;text-align:center}
+[data-align=right]{display:block;margin-left:auto;text-align:right}
+table{border-collapse:collapse;margin:1rem 0}
+th,td{border:1px solid #d1cfc5;padding:.4rem .6rem;vertical-align:top}
+th{background:#f5f4ed;text-align:start}
+table[data-door-borders] :is(th,td){border-width:0}
+table[data-door-borders=horizontal] :is(th,td){border-block-width:1px}
+pre,code{font-family:ui-monospace,monospace;font-size:.875em;background:#f5f4ed}
+pre{padding:1rem;white-space:pre-wrap}
+pre code{font-size:inherit}
+blockquote{margin-inline:0;padding-inline-start:1rem;border-inline-start:3px solid #d1cfc5}
+li>p{margin:.25rem 0}
+li[data-checked]{list-style:none}
+li[data-checked]>:is(p,h1,h2,h3,h4,h5,h6):first-child{display:inline}
+mark{background:#fde5b4}
+mark[data-color=green]{background:#c7eac5}
+mark[data-color=blue]{background:#cfe2f9}
+mark[data-color=pink]{background:#f7d3e0}
+mark[data-color=purple]{background:#e0dcf8}
+mark[data-color=grey]{background:#e1e1de}
+mark[data-color=red]{background:#f9bebe}
+mark[data-color=orange]{background:#f7d9ca}
+mark[data-color=teal]{background:#bfeee5}
+[data-bg-deep]{color-scheme:dark;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+[data-bg-deep] a[href]{color:light-dark(#00e,#9dc8f7)}
+[data-bg-deep] code{background:#fff3;background:light-dark(#f5f4ed,#fff3)}
+a mark[data-bg-deep]{text-decoration:underline}
+[data-bg-deep] figcaption{color:inherit}
+[data-bg-deep] :is(pre,:is(mark,th,[data-bg]):not([data-bg-deep])){color-scheme:light;color:#1f1e1d}
+[data-text-color=red]{color:#a42528;color:light-dark(#a42528,#f17778)}
+[data-text-color=yellow]{color:#895902;color:light-dark(#895902,#e49c06)}
+[data-text-color=green]{color:#006c10;color:light-dark(#006c10,#53c556)}
+[data-text-color=teal]{color:#006674;color:light-dark(#006674,#00c2c9)}
+[data-text-color=purple]{color:#5437b8;color:light-dark(#5437b8,#a89af0)}
+[data-text-color=grey]{color:#5e5e5e;color:light-dark(#5e5e5e,#a4a4a4)}
+[data-text-color=orange]{color:#90370f;color:light-dark(#90370f,#f18a59)}
+[data-text-color=pink]{color:#902552;color:light-dark(#902552,#ee7fac)}
+@supports not (color:light-dark(#000,#fff)){[data-bg-deep] [data-text-color]{color:inherit}}
+[data-door-font=sans]{font-family:system-ui}
+[data-door-font=serif]{font-family:Georgia}
+[data-door-font=mono]{font-family:ui-monospace}
+[data-door-font=arial]{font-family:Arial}
+[data-door-font=courier]{font-family:Courier New}
+[data-door-font=georgia]{font-family:Georgia}
+[data-door-font=helvetica]{font-family:Helvetica}
+[data-door-font=times]{font-family:Times New Roman}
+[data-door-font=verdana]{font-family:Verdana}
+</style>
+</head>
+<body>
+<h1 id="バーコード読み取りアプリカメラ手入力">バーコード読み取りアプリ（カメラ＋手入力）</h1>
+<p>本のバーコード（ISBN）をカメラで読み取り、手入力もでき、Amazon・メルカリ・ヤフオクの検索ページを開けるウェブアプリです。下のコードを1つのファイル（index.html）として保存し、GitHub Pagesなどで公開してiPhoneのSafariで開いてください。</p>
+<h2 id="コード">コード</h2>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ja&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;UTF-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;せどり出品補助&lt;/title&gt;
+&lt;style&gt;
+  body { font-family: sans-serif; max-width: 480px; margin: 0 auto; padding: 16px; }
+  video { width: 100%; background: #000; border-radius: 8px; }
+  input, select, textarea { width: 100%; font-size: 18px; padding: 10px; box-sizing: border-box; margin: 6px 0; }
+  textarea { height: 110px; }
+  button { width: 100%; font-size: 18px; padding: 12px; margin: 6px 0; }
+  label { font-weight: bold; display: block; margin-top: 10px; }
+  #msg { color: #c00; min-height: 1.5em; }
+  .row { display: flex; gap: 8px; }
+  .row button { flex: 1; }
+&lt;/style&gt;
+&lt;script src=&quot;https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js&quot;&gt;&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;h2&gt;せどり出品補助&lt;/h2&gt;
+
+&lt;video id=&quot;video&quot; playsinline muted&gt;&lt;/video&gt;
+&lt;div class=&quot;row&quot;&gt;
+  &lt;button id=&quot;start&quot;&gt;カメラ開始&lt;/button&gt;
+  &lt;button id=&quot;stop&quot;&gt;カメラ停止&lt;/button&gt;
+&lt;/div&gt;
+&lt;div id=&quot;msg&quot;&gt;&lt;/div&gt;
+
+&lt;label&gt;ISBN（手入力もできます）&lt;/label&gt;
+&lt;input id=&quot;isbn&quot; type=&quot;tel&quot; inputmode=&quot;numeric&quot; placeholder=&quot;9784...&quot;&gt;
+
+&lt;label&gt;ASIN（任意）&lt;/label&gt;
+&lt;input id=&quot;asin&quot; type=&quot;text&quot; placeholder=&quot;B0...&quot;&gt;
+
+&lt;label&gt;仕入れ値（円）&lt;/label&gt;
+&lt;input id=&quot;cost&quot; type=&quot;tel&quot; inputmode=&quot;numeric&quot; placeholder=&quot;100&quot;&gt;
+
+&lt;label&gt;コンディション&lt;/label&gt;
+&lt;select id=&quot;cond&quot;&gt;
+  &lt;option value=&quot;new&quot;&gt;新品&lt;/option&gt;
+  &lt;option value=&quot;like_new&quot;&gt;ほぼ新品&lt;/option&gt;
+  &lt;option value=&quot;very_good&quot;&gt;非常に良い&lt;/option&gt;
+  &lt;option value=&quot;good&quot;&gt;良い&lt;/option&gt;
+  &lt;option value=&quot;acceptable&quot;&gt;可&lt;/option&gt;
+&lt;/select&gt;
+
+&lt;label&gt;コンディション説明文（編集できます）&lt;/label&gt;
+&lt;textarea id=&quot;desc&quot;&gt;&lt;/textarea&gt;
+
+&lt;label&gt;SKU&lt;/label&gt;
+&lt;input id=&quot;sku&quot; type=&quot;text&quot; readonly&gt;
+&lt;div class=&quot;row&quot;&gt;
+  &lt;button id=&quot;makeSku&quot;&gt;SKUを作る&lt;/button&gt;
+  &lt;button id=&quot;copySku&quot;&gt;SKUをコピー&lt;/button&gt;
+&lt;/div&gt;
+&lt;button id=&quot;copyDesc&quot;&gt;説明文をコピー&lt;/button&gt;
+
+&lt;h3&gt;検索&lt;/h3&gt;
+&lt;button id=&quot;amazon&quot;&gt;Amazonで検索&lt;/button&gt;
+&lt;button id=&quot;mercari&quot;&gt;メルカリで検索&lt;/button&gt;
+&lt;button id=&quot;yahoo&quot;&gt;ヤフオクで検索&lt;/button&gt;
+&lt;button id=&quot;clear&quot;&gt;クリア&lt;/button&gt;
+
+&lt;script&gt;
+const $ = (id) =&gt; document.getElementById(id);
+const video = $(&#39;video&#39;);
+const msg = $(&#39;msg&#39;);
+let reader = null;
+
+const DESCRIPTIONS = {
+  new: &#39;新品・未開封です。丁寧に梱包してお届けします。&#39;,
+  like_new: &#39;中古品ですが、ほぼ新品の状態です。使用感はほとんどありません。丁寧に梱包してお届けします。&#39;,
+  very_good: &#39;中古品です。多少の使用感はありますが、状態は良好です。書き込みや線引きはありません。丁寧に梱包してお届けします。&#39;,
+  good: &#39;中古品です。使用感やカバーの擦れ・日焼けがあります。書き込みや線引きはありません。丁寧に梱包してお届けします。&#39;,
+  acceptable: &#39;中古品です。使用感・傷み・日焼けなどがあります。読むのに支障はありません。丁寧に梱包してお届けします。&#39;
+};
+
+function fillDesc() { $(&#39;desc&#39;).value = DESCRIPTIONS[$(&#39;cond&#39;).value]; }
+$(&#39;cond&#39;).onchange = fillDesc;
+fillDesc();
+
+function isIsbn(code) { return /^97[89]\d{10}$/.test(code); }
+
+async function startCamera() {
+  msg.textContent = &#39;&#39;;
+  if (!window.ZXing) {
+    msg.textContent = &#39;読み取り部品を読み込めませんでした。手入力してください。&#39;;
+    return;
+  }
+  try {
+    const hints = new Map();
+    hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [ZXing.BarcodeFormat.EAN_13]);
+    reader = new ZXing.BrowserMultiFormatReader(hints);
+    await reader.decodeFromConstraints(
+      { video: { facingMode: &#39;environment&#39; } },
+      video,
+      (result) =&gt; {
+        if (result &amp;&amp; isIsbn(result.getText())) {
+          $(&#39;isbn&#39;).value = result.getText();
+          if (navigator.vibrate) navigator.vibrate(100);
+          stopCamera();
+          makeSku();
+        }
+      }
+    );
+  } catch (e) {
+    msg.textContent = &#39;カメラを開始できませんでした。手入力してください。&#39;;
+  }
+}
+
+function stopCamera() {
+  if (reader) { reader.reset(); reader = null; }
+}
+
+function pad(n) { return String(n).padStart(2, &#39;0&#39;); }
+
+function makeSku() {
+  const key = $(&#39;asin&#39;).value.trim() || $(&#39;isbn&#39;).value.replace(/\D/g, &#39;&#39;);
+  if (!key) { msg.textContent = &#39;ISBNかASINを入力してください。&#39;; return; }
+  const cost = $(&#39;cost&#39;).value.replace(/\D/g, &#39;&#39;) || &#39;0&#39;;
+  const d = new Date();
+  const stamp = d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + &#39;-&#39; + pad(d.getHours()) + pad(d.getMinutes());
+  $(&#39;sku&#39;).value = key + &#39;-&#39; + stamp + &#39;-&#39; + cost;
+  msg.textContent = &#39;&#39;;
+}
+
+async function copyText(text, label) {
+  if (!text) { msg.textContent = &#39;コピーする内容がありません。&#39;; return; }
+  try {
+    await navigator.clipboard.writeText(text);
+    msg.style.color = &#39;#080&#39;;
+    msg.textContent = label + &#39;をコピーしました。&#39;;
+  } catch (e) {
+    msg.style.color = &#39;#c00&#39;;
+    msg.textContent = &#39;コピーできませんでした。長押しでコピーしてください。&#39;;
+  }
+  setTimeout(() =&gt; { msg.style.color = &#39;#c00&#39;; }, 2500);
+}
+
+function openSearch(base) {
+  const v = $(&#39;isbn&#39;).value.replace(/\D/g, &#39;&#39;);
+  if (!v) { msg.textContent = &#39;ISBNを入力してください。&#39;; return; }
+  msg.textContent = &#39;&#39;;
+  window.open(base + v, &#39;_blank&#39;);
+}
+
+$(&#39;start&#39;).onclick = startCamera;
+$(&#39;stop&#39;).onclick = stopCamera;
+$(&#39;makeSku&#39;).onclick = makeSku;
+$(&#39;copySku&#39;).onclick = () =&gt; copyText($(&#39;sku&#39;).value, &#39;SKU&#39;);
+$(&#39;copyDesc&#39;).onclick = () =&gt; copyText($(&#39;desc&#39;).value, &#39;説明文&#39;);
+$(&#39;clear&#39;).onclick = () =&gt; {
+  [&#39;isbn&#39;, &#39;asin&#39;, &#39;cost&#39;, &#39;sku&#39;].forEach((id) =&gt; { $(id).value = &#39;&#39;; });
+  msg.textContent = &#39;&#39;;
+};
+$(&#39;amazon&#39;).onclick = () =&gt; openSearch(&#39;https://www.amazon.co.jp/s?k=&#39;);
+$(&#39;mercari&#39;).onclick = () =&gt; openSearch(&#39;https://jp.mercari.com/search?keyword=&#39;);
+$(&#39;yahoo&#39;).onclick = () =&gt; openSearch(&#39;https://auctions.yahoo.co.jp/search/search?p=&#39;);
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<h2 id="注意">注意</h2>
+<ul><li><p>iPhoneのSafariでも動くように、読み取り部品（ZXing）をインターネットから読み込みます。初回はネットにつながっている必要があります。</p></li><li><p>日本の本のバーコードは、上段の978で始まる13桁を読み取ります。</p></li><li><p>カメラはHTTPSのページでのみ動きます。</p></li><li><p>検索ボタンは、そのISBNで各サイトの検索ページを新しいタブで開きます。</p></li></ul>
+</body>
+</html>
